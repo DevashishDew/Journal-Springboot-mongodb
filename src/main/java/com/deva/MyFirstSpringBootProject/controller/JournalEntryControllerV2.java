@@ -34,12 +34,15 @@ public class JournalEntryControllerV2 {
     }
 
     @PostMapping("{userName}")
-    public ResponseEntity<JournalEntry> createEntry(@PathVariable String userName, @RequestBody JournalEntry journalEntry) {
+    public ResponseEntity<?> createEntry(@PathVariable String userName, @RequestBody JournalEntry journalEntry) {
         try {
             journalEntryService.saveEntry(journalEntry, userName);
             return new ResponseEntity<>(journalEntry, HttpStatus.OK);
+        } catch (IllegalArgumentException e) {
+            return new ResponseEntity<>(Map.of("error", e.getMessage()), HttpStatus.NOT_FOUND);
         } catch (Exception e) {
-            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+            e.printStackTrace();
+            return new ResponseEntity<>(Map.of("error", e.getMessage()), HttpStatus.BAD_REQUEST);
         }
     }
 
